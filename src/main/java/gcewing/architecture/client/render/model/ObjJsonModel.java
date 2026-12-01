@@ -16,6 +16,8 @@ import java.util.Map;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.IBlockAccess;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -24,6 +26,7 @@ import com.google.gson.annotations.Expose;
 import gcewing.architecture.ArchitectureCraft;
 import gcewing.architecture.client.render.ITexture;
 import gcewing.architecture.client.render.target.IRenderTarget;
+import gcewing.architecture.compat.BlockPos;
 import gcewing.architecture.compat.Trans3;
 import gcewing.architecture.compat.Vector3;
 import gcewing.architecture.util.Utils;
@@ -160,7 +163,7 @@ public class ObjJsonModel implements IArchitectureModel {
         t.addBox(b[0], b[1], b[2], b[3], b[4], b[5], list);
     }
 
-    public void render(Trans3 t, IRenderTarget renderer, ITexture... textures) {
+    public void render(Trans3 t, IRenderTarget renderer, IBlockAccess world, BlockPos pos, ITexture... textures) {
         for (ModelFace face : faces) {
             int k = face.texture;
             if (k >= textures.length) k = textures.length - 1;

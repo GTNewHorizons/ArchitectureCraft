@@ -134,11 +134,12 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
     @Method(modid = "liquidlogged")
     @Override
     public boolean isFluidPassable(IBlockAccess world, int x, int y, int z, ForgeDirection side) {
-        TileShape tile = TileShape.get(world, new BlockPos(x, y, z));
+        BlockPos pos = new BlockPos(x, y, z);
+        TileShape tile = TileShape.get(world, pos);
         if (side == ForgeDirection.UNKNOWN || tile == null || tile.shape == null || tile.shape == Shape.SquareSE) {
             return false;
         }
-        return !tile.shape.kind.coversFluidFace(tile, facings[side.ordinal()]);
+        return !tile.shape.kind.coversFluidFace(tile, facings[side.ordinal()], world, pos);
     }
 
     @Override

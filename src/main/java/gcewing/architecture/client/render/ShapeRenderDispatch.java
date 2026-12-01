@@ -39,7 +39,7 @@ public class ShapeRenderDispatch implements ICustomRenderer {
                     && blockCanRenderInLayer(te.baseBlockState.getBlock(), layer);
             boolean renderSecondary = te.secondaryBlockState != null
                     && blockCanRenderInLayer(te.secondaryBlockState.getBlock(), layer);
-            renderShapeTE(te, target, t2, renderBase, renderSecondary);
+            renderShapeTE(te, target, t2, world, pos, renderBase, renderSecondary);
         }
     }
 
@@ -51,12 +51,14 @@ public class ShapeRenderDispatch implements ICustomRenderer {
                 te,
                 target,
                 t.t(Trans3.sideTurn(0, 3)),
+                null,
+                null,
                 te.baseBlockState != null,
                 te.secondaryBlockState != null);
     }
 
-    protected void renderShapeTE(TileShape te, IRenderTarget target, Trans3 t, boolean renderBase,
-            boolean renderSecondary) {
+    protected void renderShapeTE(TileShape te, IRenderTarget target, Trans3 t, IBlockAccess world, BlockPos pos,
+            boolean renderBase, boolean renderSecondary) {
         if (te.shape != null && (renderBase || renderSecondary)) {
             IBlockState base = te.baseBlockState;
             if (base != null) {
@@ -89,7 +91,7 @@ public class ShapeRenderDispatch implements ICustomRenderer {
                             renderSecondary = renderBase;
                         }
                     }
-                    te.shape.kind.renderShape(te, textures, target, t, renderBase, renderSecondary);
+                    te.shape.kind.renderShape(te, textures, target, t, world, pos, renderBase, renderSecondary);
                 }
             }
         }

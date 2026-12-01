@@ -63,9 +63,9 @@ public abstract class ShapeKind {
     }
 
     public abstract void renderShape(TileShape te, ITexture[] textures, IRenderTarget target, Trans3 t,
-            boolean renderBase, boolean renderSecondary);
+            IBlockAccess world, BlockPos pos, boolean renderBase, boolean renderSecondary);
 
-    public boolean coversFluidFace(TileShape tile, EnumFacing side) {
+    public boolean coversFluidFace(TileShape tile, EnumFacing side, IBlockAccess world, BlockPos pos) {
         return false;
     }
 

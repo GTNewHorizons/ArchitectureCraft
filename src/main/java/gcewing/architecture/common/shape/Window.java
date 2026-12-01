@@ -79,11 +79,11 @@ public abstract class Window extends ShapeKind {
 
     final static ThreadLocal<RenderWindow> renderWindow = ThreadLocal.withInitial(RenderWindow::new);
 
-    public void renderShape(TileShape te, ITexture[] textures, IRenderTarget target, Trans3 t, boolean renderBase,
-            boolean renderSecondary) {
+    public void renderShape(TileShape te, ITexture[] textures, IRenderTarget target, Trans3 t, IBlockAccess world,
+            BlockPos pos, boolean renderBase, boolean renderSecondary) {
         final RenderWindow renderWindow = Window.renderWindow.get();
         renderWindow.prepare(te, textures, t, target, renderBase, renderSecondary, this);
-        renderWindow.render();
+        renderWindow.render(world, pos);
     }
 
     @Override

@@ -42,11 +42,11 @@ public class RendererBaseModel implements ICustomRenderer {
             EnumWorldBlockLayer layer, Trans3 t) {
         IBlockArchitecture block = (IBlockArchitecture) state.getBlock();
         Trans3 t2 = t.t(block.localToGlobalTransformation(world, pos, state, null, Vector3.zero)).translate(origin);
-        model.render(t2, target, textures);
+        model.render(t2, target, world, pos, textures);
     }
 
     public void renderItemStack(ItemStack stack, IRenderTarget target, Trans3 t) {
-        model.render(t.translate(origin), target, textures);
+        model.render(t.translate(origin), target, null, null, textures);
     }
 
 }

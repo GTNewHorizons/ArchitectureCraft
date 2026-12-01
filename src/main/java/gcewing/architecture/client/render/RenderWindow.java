@@ -9,6 +9,7 @@ package gcewing.architecture.client.render;
 import java.util.Arrays;
 
 import net.minecraft.util.EnumFacing;
+import net.minecraft.world.IBlockAccess;
 
 import gcewing.architecture.ArchitectureCraftClient;
 import gcewing.architecture.client.render.model.IArchitectureModel;
@@ -16,6 +17,7 @@ import gcewing.architecture.client.render.model.WindowModel;
 import gcewing.architecture.client.render.target.IRenderTarget;
 import gcewing.architecture.common.shape.Window;
 import gcewing.architecture.common.tile.TileShape;
+import gcewing.architecture.compat.BlockPos;
 import gcewing.architecture.compat.Trans3;
 
 public class RenderWindow extends RenderShape {
@@ -90,42 +92,45 @@ public class RenderWindow extends RenderShape {
         this.kind = (Window) te.shape.kind;
     }
 
-    public void render() {
+    public void render(IBlockAccess world, BlockPos pos) {
         switch (te.shape) {
             case WindowFrame:
-                renderWindow(frameModels);
+                renderWindow(frameModels, world, pos);
                 break;
             case WindowCorner:
-                renderWindow(cornerModels);
+                renderWindow(cornerModels, world, pos);
                 break;
             case WindowMullion:
-                renderWindow(mullionModels);
+                renderWindow(mullionModels, world, pos);
                 break;
         }
     }
 
-    protected void renderWindow(WindowModel models) {
+    // TODO Implement Culling
+    protected void renderWindow(WindowModel models, IBlockAccess world, BlockPos pos) {
         boolean[][] frame = getFrameFlags();
-        if (renderBase) renderModel(t, models.centre);
+        if (renderBase) renderModel(t, models.centre, world, pos);
         for (int i = 0; i <= 3; i++) {
             int j = (i - 1) & 3;
             int k = (i + 1) & 3;
             Trans3 ts = t.t(kind.frameTrans[i]);
             if (renderBase) {
-                if (frame[i][1]) renderModel(ts, models.side[i]);
-                else if (models.centreEnd != null) renderModel(t, models.centreEnd[i]);
-                if (frame[i][1] && !frame[j][1] || frame[i][0] && frame[j][2]) renderModel(ts, models.end0[i]);
-                if (frame[i][1] && !frame[k][1] || frame[i][2] && frame[k][0]) renderModel(ts, models.end1[i]);
+                if (frame[i][1]) renderModel(ts, models.side[i], world, pos);
+                else if (models.centreEnd != null) renderModel(t, models.centreEnd[i], world, pos);
+                if (frame[i][1] && !frame[j][1] || frame[i][0] && frame[j][2])
+                    renderModel(ts, models.end0[i], world, pos);
+                if (frame[i][1] && !frame[k][1] || frame[i][2] && frame[k][0])
+                    renderModel(ts, models.end1[i], world, pos);
             }
-            if (renderSecondary && !frame[i][1] && !frame[i][3]) renderModel(ts, models.glassEdge[i]);
+            if (renderSecondary && !frame[i][1] && !frame[i][3]) renderModel(ts, models.glassEdge[i], world, pos);
         }
         if (renderSecondary) {
-            renderModel(t, models.glass);
+            renderModel(t, models.glass, world, pos);
         }
     }
 
-    protected void renderModel(Trans3 t, IArchitectureModel model) {
-        if (model != null) model.render(t, target, textures);
+    protected void renderModel(Trans3 t, IArchitectureModel model, IBlockAccess world, BlockPos pos) {
+        if (model != null) model.render(t, target, world, pos, textures);
     }
     // spotless:off
     //

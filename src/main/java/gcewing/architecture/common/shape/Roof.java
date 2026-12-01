@@ -6,11 +6,13 @@ import static gcewing.architecture.compat.Directions.SOUTH;
 import static gcewing.architecture.compat.Directions.WEST;
 
 import net.minecraft.util.EnumFacing;
+import net.minecraft.world.IBlockAccess;
 
 import gcewing.architecture.client.render.ITexture;
 import gcewing.architecture.client.render.RenderRoof;
 import gcewing.architecture.client.render.target.IRenderTarget;
 import gcewing.architecture.common.tile.TileShape;
+import gcewing.architecture.compat.BlockPos;
 import gcewing.architecture.compat.Trans3;
 import gcewing.architecture.compat.Vector3;
 
@@ -30,17 +32,25 @@ public class Roof extends ShapeKind {
 
     final static ThreadLocal<RenderRoof> renderRoof = ThreadLocal.withInitial(RenderRoof::new);
 
-    public void renderShape(TileShape te, ITexture[] textures, IRenderTarget target, Trans3 t, boolean renderBase,
-            boolean renderSecondary) {
+    public void renderShape(TileShape te, ITexture[] textures, IRenderTarget target, Trans3 t, IBlockAccess world,
+            BlockPos pos, boolean renderBase, boolean renderSecondary) {
         final RenderRoof renderRoof = Roof.renderRoof.get();
         renderRoof.prepare(te, textures, t, target, renderBase, renderSecondary);
-        renderRoof.render();
+        renderRoof.render(world, pos);
     }
 
     @Override
-    public boolean coversFluidFace(TileShape tile, EnumFacing side) {
+    public boolean coversFluidFace(TileShape tile, EnumFacing side, IBlockAccess world, BlockPos pos) {
         FaceCoverage coverage = new FaceCoverage(side);
-        renderShape(tile, new ITexture[3], coverage, tile.localToGlobalTransformation(Vector3.zero), true, true);
+        renderShape(
+                tile,
+                new ITexture[3],
+                coverage,
+                tile.localToGlobalTransformation(Vector3.zero),
+                world,
+                pos,
+                true,
+                true);
         return coverage.isCovered();
     }
 

@@ -43,7 +43,7 @@ public class RendererCladding implements ICustomRenderer {
                         ITexture texture = ArchitectureTexture.fromSprite(sprite);
                         texture = ShapeRenderDispatch.checkBlendAndEmissive(state, texture);
                         IArchitectureModel model = ArchitectureCraft.mod.getModel("shape/cladding.objson");
-                        model.render(t, target, texture);
+                        model.render(t, target, null, null, texture);
                     }
                 }
             }

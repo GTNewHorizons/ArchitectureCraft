@@ -44,10 +44,10 @@ public class Model extends ShapeKind {
         return t.t(getModel().getBounds());
     }
 
-    public void renderShape(TileShape te, ITexture[] textures, IRenderTarget target, Trans3 t, boolean renderBase,
-            boolean renderSecondary) {
+    public void renderShape(TileShape te, ITexture[] textures, IRenderTarget target, Trans3 t, IBlockAccess world,
+            BlockPos pos, boolean renderBase, boolean renderSecondary) {
         IArchitectureModel model = getModel();
-        model.render(t, target, textures);
+        model.render(t, target, world, pos, textures);
     }
 
     protected IArchitectureModel getModel() {
@@ -56,7 +56,7 @@ public class Model extends ShapeKind {
     }
 
     @Override
-    public boolean coversFluidFace(TileShape tile, EnumFacing side) {
+    public boolean coversFluidFace(TileShape tile, EnumFacing side, IBlockAccess world, BlockPos pos) {
         int mask = coveredFluidFaces.computeIfAbsent(tile.getOffsetX(), this::computeCoveredFluidFaces);
         return (mask & (1 << tile.localFace(side).ordinal())) != 0;
     }

@@ -7,10 +7,12 @@
 package gcewing.architecture.client.render;
 
 import net.minecraft.util.EnumFacing;
+import net.minecraft.world.IBlockAccess;
 
 import gcewing.architecture.client.render.target.IRenderTarget;
 import gcewing.architecture.common.shape.Shape;
 import gcewing.architecture.common.tile.TileShape;
+import gcewing.architecture.compat.BlockPos;
 import gcewing.architecture.compat.Trans3;
 import gcewing.architecture.compat.Vector3;
 
@@ -42,7 +44,8 @@ public class RenderRoof extends RenderShape {
         this.renderSecondary = renderSecondary;
     }
 
-    public void render() {
+    // TODO Implement culling
+    public void render(IBlockAccess world, BlockPos pos) {
         switch (te.shape) {
             case RoofTile, RoofTileSE:
                 renderSlope();

@@ -103,7 +103,7 @@ public class PreviewRenderer {
             GL11.glEnable(GL11.GL_BLEND);
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO);
             tess.startDrawingQuads();
-            shapeDispatcher.renderShapeTE(shapeTile, renderTarget, translation, true, false);
+            shapeDispatcher.renderShapeTE(shapeTile, renderTarget, translation, world, pos, true, false);
             tess.draw();
             GL11.glDepthMask(true);
             GL11.glDisable(GL11.GL_BLEND);
