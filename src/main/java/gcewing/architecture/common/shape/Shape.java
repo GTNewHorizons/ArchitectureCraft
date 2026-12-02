@@ -180,13 +180,13 @@ public enum Shape {
     AngledRoofRidge(115, "Angled Roof Ridge", Model("angled_roof_ridge"), Bilateral, 1, 4, 0x0f),
     DoubleRoofTile(116, "Double Roof Tile", Model("double_roof_tile"), Bilateral, 1, 2, 0xcf),;
 
-    public int id;
-    public String title;
-    public ShapeKind kind;
-    public ShapeSymmetry symmetry;
-    public int materialUsed;
-    public int itemsProduced;
-    public int flags;
+    public final int id;
+    public final String title;
+    public final ShapeKind kind;
+    public final ShapeSymmetry symmetry;
+    public final int materialUsed;
+    public final int itemsProduced;
+    public final int flags;
 
     /**
      * This the encoded collision shape of this model, which is made up of 8 cubelets, each half the size of a full
@@ -198,8 +198,7 @@ public enum Shape {
     public final int collisionMask;
 
     public static final Shape[] values = values();
-
-    protected static final Map<Integer, Shape> idMap = new HashMap<>();
+    private static final Map<Integer, Shape> idMap = new HashMap<>();
 
     static {
         for (Shape s : values) idMap.put(s.id, s);
@@ -207,8 +206,7 @@ public enum Shape {
 
     public static Shape forId(int id) {
         Shape shape = idMap.get(id);
-        if (shape == null) shape = RoofTile;
-        return shape;
+        return shape == null ? RoofTile : shape;
     }
 
     Shape(int id, String title, ShapeKind kind, ShapeSymmetry sym, int used, int made, int collision) {
@@ -228,13 +226,13 @@ public enum Shape {
 
     public void orientOnPlacement(EntityPlayer player, TileShape te, TileShape nte, EnumFacing face, Vector3 hit) {
         if (te.shape.kind.orientOnPlacement(player, te, nte, face, hit)) return;
-        else orientFromHitPosition(player, te, face, hit);
+        orientFromHitPosition(player, te, face, hit);
     }
 
     public void orientOnPlacement(EntityPlayer player, TileShape te, BlockPos npos, IBlockState nstate, TileEntity nte,
             EnumFacing face, Vector3 hit) {
         if (te.shape.kind.orientOnPlacement(player, te, npos, nstate, nte, face, hit)) return;
-        else orientFromHitPosition(player, te, face, hit);
+        orientFromHitPosition(player, te, face, hit);
     }
 
     public void orientFromHitPosition(EntityPlayer player, TileShape te, EnumFacing face, Vector3 hit) {
@@ -271,17 +269,17 @@ public enum Shape {
         return offx;
     }
 
-    protected int rightSideUpSide() {
+    private int rightSideUpSide() {
         if (isPlacedUnderneath()) return 1;
         else return 0;
     }
 
-    protected int upsideDownSide() {
+    private int upsideDownSide() {
         if (isPlacedUnderneath()) return 0;
         else return 1;
     }
 
-    protected boolean isPlacedUnderneath() {
+    private boolean isPlacedUnderneath() {
         return (flags & ShapeFlags.placeUnderneath) != 0;
     }
 
