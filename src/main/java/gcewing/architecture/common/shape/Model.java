@@ -83,7 +83,7 @@ public class Model extends ShapeKind {
     @Override
     public void addCollisionBoxesToList(TileShape te, IBlockAccess world, BlockPos pos, IBlockState state,
             Entity entity, Trans3 t, List list) {
-        if (te.shape.occlusionMask == 0) getModel().addBoxesToList(t, list);
+        if (te.shape.collisionMask == 0) getModel().addBoxesToList(t, list);
         else super.addCollisionBoxesToList(te, world, pos, state, entity, t, list);
     }
 

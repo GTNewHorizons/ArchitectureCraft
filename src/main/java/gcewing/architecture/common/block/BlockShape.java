@@ -89,11 +89,10 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
     @Override
     public boolean isSideSolid(IBlockAccess world, BlockPos pos, EnumFacing side) {
         TileEntity te = getWorldTileEntity(world, pos);
-        if (!(te instanceof TileShape)) return false;
-        TileShape ts = (TileShape) te;
+        if (!(te instanceof TileShape ts)) return false;
         if (ts.shape == null) return false;
-        int occ = ts.shape.occlusionMask;
-        if ((occ & 0xff00) != 0) return false; // non-cubelet collision format
+        int collision = ts.shape.collisionMask;
+        if ((collision & 0xff00) != 0) return false; // non-cubelet collision format
         // Transform the world-space face direction into shape-local space
         Trans3 t = Trans3.sideTurn(ts.side, ts.turn);
         EnumFacing localFace = t.it(side);
@@ -122,7 +121,7 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
             default:
                 return false;
         }
-        return (occ & faceMask) == faceMask;
+        return (collision & faceMask) == faceMask;
     }
 
     @Method(modid = "liquidlogged")

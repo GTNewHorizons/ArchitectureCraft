@@ -212,7 +212,7 @@ public abstract class ShapeKind {
 
     public void addCollisionBoxesToList(TileShape te, IBlockAccess world, BlockPos pos, IBlockState state,
             Entity entity, Trans3 t, List list) {
-        int mask = te.shape.occlusionMask;
+        int mask = te.shape.collisionMask;
         int param = mask & 0xff;
         double r, h;
         switch (mask & 0xff00) {

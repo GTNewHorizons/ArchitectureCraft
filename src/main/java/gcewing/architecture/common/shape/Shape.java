@@ -186,8 +186,16 @@ public enum Shape {
     public ShapeSymmetry symmetry;
     public int materialUsed;
     public int itemsProduced;
-    public int occlusionMask;
     public int flags;
+
+    /**
+     * This the encoded collision shape of this model, which is made up of 8 cubelets, each half the size of a full
+     * block. Encoded as an 8-bit mask where each bit represents whether a cubelet should be considered solid for
+     * collision, with 1 being solid and 0 being non-solid. The mapping, from the most to the least significant bits is:
+     * Top South East Top South West Top North East Top North West Bottom South East Bottom South West Bottom North East
+     * Bottom North West
+     */
+    public final int collisionMask;
 
     public static final Shape[] values = values();
 
@@ -203,24 +211,18 @@ public enum Shape {
         return shape;
     }
 
-    // Shape(int id, String title, ShapeKind kind, ShapeSymmetry sym, int used, int made, int occ) {
-    // this(id, title, kind, sym, used, made, occ, null);
-    // }
-    //
-    // Shape(int id, String title, ShapeKind kind, ShapeSymmetry sym, int used, int made, int occ, String model)
-
-    Shape(int id, String title, ShapeKind kind, ShapeSymmetry sym, int used, int made, int occ) {
-        this(id, title, kind, sym, used, made, occ, 0);
+    Shape(int id, String title, ShapeKind kind, ShapeSymmetry sym, int used, int made, int collision) {
+        this(id, title, kind, sym, used, made, collision, 0);
     }
 
-    Shape(int id, String title, ShapeKind kind, ShapeSymmetry sym, int used, int made, int occ, int flags) {
+    Shape(int id, String title, ShapeKind kind, ShapeSymmetry sym, int used, int made, int collision, int flags) {
         this.id = id;
         this.title = title;
         this.kind = kind;
         this.symmetry = sym;
         this.materialUsed = used;
         this.itemsProduced = made;
-        this.occlusionMask = occ;
+        this.collisionMask = collision;
         this.flags = flags;
     }
 
