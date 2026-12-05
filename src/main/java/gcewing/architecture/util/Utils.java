@@ -117,4 +117,8 @@ public class Utils {
     public static AxisAlignedBB boxUnion(AxisAlignedBB box1, AxisAlignedBB box2) {
         return box1.func_111270_a(box2);
     }
+
+    public static boolean AlmostEquals(double a, double b) {
+        return Math.abs(a - b) < 1e-8;
+    }
 }
