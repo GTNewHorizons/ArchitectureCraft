@@ -13,11 +13,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.block.Block;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.IBlockAccess;
-import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -30,6 +30,8 @@ import gcewing.architecture.compat.BlockPos;
 import gcewing.architecture.compat.Trans3;
 import gcewing.architecture.compat.Vector3;
 import gcewing.architecture.util.Utils;
+import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 
 public class ObjJsonModel implements IArchitectureModel {
 
@@ -46,7 +48,7 @@ public class ObjJsonModel implements IArchitectureModel {
     @Expose
     public boolean[] fullyCoveredSides;
 
-    private ModelFace[][] blockGridCoplanarFaces;
+    private Object2ObjectMap<EnumFacing, ModelFace[]> blockGridCoplanarFaces;
 
     // Collision
     @Expose
@@ -70,7 +72,7 @@ public class ObjJsonModel implements IArchitectureModel {
     }
 
     void prepare(String path) {
-        Map<EnumFacing, List<ModelFace>> coplanarMap = new HashMap<>(EnumFacing.faceList.length);
+        Map<EnumFacing, List<ModelFace>> coplanarMap = new HashMap<>(Utils.facings.length);
         List<ModelFace> nonCoplanar = new ArrayList<>(faces.length);
 
         for (int faceIdx = 0; faceIdx < faces.length; faceIdx++) {
@@ -126,18 +128,14 @@ public class ObjJsonModel implements IArchitectureModel {
 
         faces = nonCoplanar.isEmpty() ? empty : nonCoplanar.toArray(new ModelFace[0]);
 
-        blockGridCoplanarFaces = new ModelFace[EnumFacing.faceList.length][];
-        for (int i = 0; i < EnumFacing.faceList.length; i++) {
-            EnumFacing side = EnumFacing.faceList[i];
-            blockGridCoplanarFaces[i] = coplanarMap.containsKey(side) ? coplanarMap.get(side).toArray(new ModelFace[0])
-                    : empty;
-        }
+        blockGridCoplanarFaces = new Object2ObjectArrayMap<>(coplanarMap.size());
+        coplanarMap.forEach((side, faces) -> blockGridCoplanarFaces.put(side, faces.toArray(new ModelFace[0])));
 
         // Prepare / generate covered sides (for culling adjacent blocks)
         if (fullyCoveredSides == null) {
             generateCoveredSides();
-        } else if (fullyCoveredSides.length != EnumFacing.faceList.length) {
-            boolean[] coveredSides = new boolean[EnumFacing.faceList.length];
+        } else if (fullyCoveredSides.length != Utils.facings.length) {
+            boolean[] coveredSides = new boolean[Utils.facings.length];
             System.arraycopy(
                     fullyCoveredSides,
                     0,
@@ -165,18 +163,55 @@ public class ObjJsonModel implements IArchitectureModel {
 
     public void render(Trans3 t, IRenderTarget renderer, IBlockAccess world, BlockPos pos, ITexture... textures) {
         for (ModelFace face : faces) {
-            int k = face.texture;
-            if (k >= textures.length) k = textures.length - 1;
-            ITexture tex = textures[k];
-            if (tex != null) {
-                renderer.setTexture(tex);
-                emitFace(face, t, renderer);
+            renderFace(t, renderer, face, textures);
+        }
+
+        if (world == null || pos == null) {
+            for (ModelFace[] faces : blockGridCoplanarFaces.values()) {
+                for (ModelFace face : faces) {
+                    renderFace(t, renderer, face, textures);
+                }
+            }
+            return;
+        }
+
+        Block block = world.getBlock(pos.x, pos.y, pos.z);
+
+        for (int i = 0; i < Utils.facings.length; i++) {
+            EnumFacing worldSide = Utils.facings[i];
+            int sideX = pos.x + worldSide.getFrontOffsetX();
+            int sideY = pos.y + worldSide.getFrontOffsetY();
+            int sideZ = pos.z + worldSide.getFrontOffsetZ();
+
+            if (!block.shouldSideBeRendered(world, sideX, sideY, sideZ, i)) continue;
+            // TODO test for other model covered face
+            // TODO test for other mode geometry match (think more)
+
+            EnumFacing localSide = t.it(worldSide);
+            ModelFace[] faces = blockGridCoplanarFaces.get(localSide);
+            if (faces == null) continue;
+            for (ModelFace face : faces) {
+                renderFace(t, renderer, face, textures);
             }
         }
     }
 
     public void emitGeometry(Trans3 t, IRenderTarget target) {
         for (ModelFace face : faces) emitFace(face, t, target);
+
+        for (ModelFace[] gridFaces : blockGridCoplanarFaces.values()) {
+            for (ModelFace gridFace : gridFaces) emitFace(gridFace, t, target);
+        }
+    }
+
+    private void renderFace(Trans3 t, IRenderTarget renderer, ModelFace face, ITexture[] textures) {
+        int k = face.texture;
+        if (k >= textures.length) k = textures.length - 1;
+        ITexture tex = textures[k];
+        if (tex != null) {
+            renderer.setTexture(tex);
+            emitFace(face, t, renderer);
+        }
     }
 
     private void emitFace(ModelFace face, Trans3 t, IRenderTarget target) {
@@ -192,7 +227,7 @@ public class ObjJsonModel implements IArchitectureModel {
     }
 
     private void generateCoveredSides() {
-        fullyCoveredSides = new boolean[EnumFacing.faceList.length];
+        fullyCoveredSides = new boolean[Utils.facings.length];
 
         // List of the 8 {x, y, z} vertexes of a normal block (where {0, 0, 0} is the center)
         double[][] corners = { { -.5, -.5, -.5 }, { -.5, -.5, .5 }, { -.5, .5, -.5 }, { -.5, .5, .5 }, { .5, -.5, -.5 },
