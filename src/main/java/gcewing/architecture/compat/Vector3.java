@@ -135,8 +135,12 @@ public class Vector3 {
         return new Vector3(Math.max(x, v.x), Math.max(y, v.y), Math.max(z, v.z));
     }
 
+    public double lengthSqr() {
+        return x * x + y * y + z * z;
+    }
+
     public double length() {
-        return Math.sqrt(x * x + y * y + z * z);
+        return Math.sqrt(lengthSqr());
     }
 
     public double distance(Vector3 v) {
@@ -145,7 +149,12 @@ public class Vector3 {
     }
 
     public static Vector3 unit(Vector3 v) {
-        return v.mul(1 / v.length());
+        double lengthSqr = v.lengthSqr();
+        if (lengthSqr == 0) {
+            return zero;
+        }
+
+        return v.mul(1 / Math.sqrt(lengthSqr));
     }
 
     public static Vector3 average(Vector3... va) {
