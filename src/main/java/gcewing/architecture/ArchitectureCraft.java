@@ -16,6 +16,8 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.WorldServer;
 
+import org.apache.logging.log4j.Logger;
+
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
@@ -52,6 +54,8 @@ public class ArchitectureCraft {
     @Mod.Instance(MOD_ID)
     public static ArchitectureCraft mod;
 
+    public static Logger log;
+
     public static DataChannel channel;
 
     public static boolean posteaLoaded = false;
@@ -63,6 +67,7 @@ public class ArchitectureCraft {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent e) {
+        log = e.getModLog();
         cfgFile = e.getSuggestedConfigurationFile();
         loadConfig();
         configure();
