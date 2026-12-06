@@ -11,6 +11,7 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -135,6 +136,36 @@ public class BlockCompatUtils {
         Block block = state.getBlock();
         int meta = getMetaFromBlockState(state);
         return new ItemStack(block, size, meta);
+    }
+
+    public static boolean blockFullyCoversSide(Block block, EnumFacing side) {
+        final double hMin, hMax, vMin, vMax;
+        switch (side) {
+            case DOWN, UP -> {
+                hMin = block.getBlockBoundsMinX();
+                hMax = block.getBlockBoundsMaxX();
+                vMin = block.getBlockBoundsMinZ();
+                vMax = block.getBlockBoundsMaxZ();
+            }
+
+            case NORTH, SOUTH -> {
+                hMin = block.getBlockBoundsMinX();
+                hMax = block.getBlockBoundsMaxX();
+                vMin = block.getBlockBoundsMinY();
+                vMax = block.getBlockBoundsMaxY();
+            }
+
+            case EAST, WEST -> {
+                hMin = block.getBlockBoundsMinZ();
+                hMax = block.getBlockBoundsMaxZ();
+                vMin = block.getBlockBoundsMinY();
+                vMax = block.getBlockBoundsMaxY();
+            }
+
+            default -> { return false; }
+        }
+
+        return hMin <= 0.0 && hMax >= 1.0 && vMin <= 0.0 && vMax >= 1.0;
     }
 
     // ------------------------------------------------------------------------------------------------
