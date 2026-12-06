@@ -590,13 +590,13 @@ public class BlockArchitecture<TE extends TileEntity> extends BlockContainer
     }
 
     public void setBlockBounds(AxisAlignedBB box) {
-        setBlockBounds(
-                (float) box.minX,
-                (float) box.minY,
-                (float) box.minZ,
-                (float) box.maxX,
-                (float) box.maxY,
-                (float) box.maxZ);
+        // Fix small floating point rounding errors that interfere with face culling
+        this.minX = Utils.roundIfAlmostEquals(box.minX, 0.0);
+        this.minY = Utils.roundIfAlmostEquals(box.minY, 0.0);
+        this.minZ = Utils.roundIfAlmostEquals(box.minZ, 0.0);
+        this.maxX = Utils.roundIfAlmostEquals(box.maxX, 1.0);
+        this.maxY = Utils.roundIfAlmostEquals(box.maxY, 1.0);
+        this.maxZ = Utils.roundIfAlmostEquals(box.maxZ, 1.0);
     }
 
     @Override

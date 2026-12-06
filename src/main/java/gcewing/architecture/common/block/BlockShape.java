@@ -250,16 +250,6 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
         }
     }
 
-    public void setBlockBounds(AxisAlignedBB box) {
-        setBlockBounds(
-                (float) box.minX,
-                (float) box.minY,
-                (float) box.minZ,
-                (float) box.maxX,
-                (float) box.maxY,
-                (float) box.maxZ);
-    }
-
     @Override
     public void addCollisionBoxesToList(World world, BlockPos pos, IBlockState state, AxisAlignedBB clip, List result,
             Entity entity) {

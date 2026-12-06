@@ -125,4 +125,8 @@ public class Utils {
     public static boolean almostEquals(double a, double b) {
         return Math.abs(a - b) < 1e-8;
     }
+
+    public static double roundIfAlmostEquals(double value, double roundTo) {
+        return almostEquals(value, roundTo) ? roundTo : value;
+    }
 }
