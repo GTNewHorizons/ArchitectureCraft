@@ -102,6 +102,10 @@ public class Utils {
         return facings[dir.ordinal() ^ 1];
     }
 
+    public static int oppositeFacing(int dir) {
+        return dir ^ 1;
+    }
+
     public static boolean facingAxesEqual(EnumFacing facing1, EnumFacing facing2) {
         return (facing1.ordinal() & 6) == (facing2.ordinal() & 6);
     }
