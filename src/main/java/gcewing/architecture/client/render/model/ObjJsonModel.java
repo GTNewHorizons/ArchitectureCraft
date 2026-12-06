@@ -48,8 +48,7 @@ public class ObjJsonModel implements IArchitectureModel {
     @Expose
     public boolean[] fullyCoveredSides;
 
-    // TODO change to array
-    private Object2ObjectMap<EnumFacing, ModelFace[]> blockGridCoplanarFaces;
+    private ModelFace[][] blockGridCoplanarFaces;
 
     // Collision
     @Expose
@@ -144,8 +143,12 @@ public class ObjJsonModel implements IArchitectureModel {
         // Keep only valid faces
         faces = nonCoplanar.isEmpty() ? empty : nonCoplanar.toArray(new ModelFace[0]);
 
-        blockGridCoplanarFaces = new Object2ObjectArrayMap<>(coplanarMap.size());
-        coplanarMap.forEach((side, faces) -> blockGridCoplanarFaces.put(side, faces.toArray(new ModelFace[0])));
+        blockGridCoplanarFaces = new ModelFace[Utils.facings.length][];
+        for (int i = 0; i < blockGridCoplanarFaces.length; i++) {
+            blockGridCoplanarFaces[i] = coplanarMap.containsKey(Utils.facings[i])
+                ? coplanarMap.get(Utils.facings[i]).toArray(new ModelFace[0])
+                : empty;
+        }
     }
 
     public void addBoxesToList(Trans3 t, List list) {
@@ -169,7 +172,7 @@ public class ObjJsonModel implements IArchitectureModel {
         }
 
         if (world == null || pos == null) {
-            for (ModelFace[] faces : blockGridCoplanarFaces.values()) {
+            for (ModelFace[] faces : blockGridCoplanarFaces) {
                 for (ModelFace face : faces) {
                     renderFace(t, renderer, face, textures);
                 }
@@ -186,11 +189,10 @@ public class ObjJsonModel implements IArchitectureModel {
             int sideZ = pos.z + worldSide.getFrontOffsetZ();
 
             if (!block.shouldSideBeRendered(world, sideX, sideY, sideZ, i)) continue;
-            // TODO test for other model covered face
             // TODO test for other mode geometry match (think more)
 
             EnumFacing localSide = t.it(worldSide);
-            ModelFace[] faces = blockGridCoplanarFaces.get(localSide);
+            ModelFace[] faces = blockGridCoplanarFaces[localSide.ordinal()];
             if (faces == null) continue;
             for (ModelFace face : faces) {
                 renderFace(t, renderer, face, textures);
@@ -201,7 +203,7 @@ public class ObjJsonModel implements IArchitectureModel {
     public void emitGeometry(Trans3 t, IRenderTarget target) {
         for (ModelFace face : faces) emitFace(face, t, target);
 
-        for (ModelFace[] gridFaces : blockGridCoplanarFaces.values()) {
+        for (ModelFace[] gridFaces : blockGridCoplanarFaces) {
             for (ModelFace gridFace : gridFaces) emitFace(gridFace, t, target);
         }
     }
