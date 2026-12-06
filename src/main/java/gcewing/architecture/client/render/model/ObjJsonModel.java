@@ -48,6 +48,7 @@ public class ObjJsonModel implements IArchitectureModel {
     @Expose
     public boolean[] fullyCoveredSides;
 
+    // TODO change to array
     private Object2ObjectMap<EnumFacing, ModelFace[]> blockGridCoplanarFaces;
 
     // Collision
@@ -126,12 +127,7 @@ public class ObjJsonModel implements IArchitectureModel {
             coplanarMap.get(coplanarTo).add(face);
         }
 
-        faces = nonCoplanar.isEmpty() ? empty : nonCoplanar.toArray(new ModelFace[0]);
-
-        blockGridCoplanarFaces = new Object2ObjectArrayMap<>(coplanarMap.size());
-        coplanarMap.forEach((side, faces) -> blockGridCoplanarFaces.put(side, faces.toArray(new ModelFace[0])));
-
-        // Prepare / generate covered sides (for culling adjacent blocks)
+        // Prepare / generate covered sides before overwriting face array (for culling adjacent blocks)
         if (fullyCoveredSides == null) {
             generateCoveredSides();
         } else if (fullyCoveredSides.length != Utils.facings.length) {
@@ -144,6 +140,12 @@ public class ObjJsonModel implements IArchitectureModel {
                     Math.min(coveredSides.length, fullyCoveredSides.length));
             fullyCoveredSides = coveredSides;
         }
+
+        // Keep only valid faces
+        faces = nonCoplanar.isEmpty() ? empty : nonCoplanar.toArray(new ModelFace[0]);
+
+        blockGridCoplanarFaces = new Object2ObjectArrayMap<>(coplanarMap.size());
+        coplanarMap.forEach((side, faces) -> blockGridCoplanarFaces.put(side, faces.toArray(new ModelFace[0])));
     }
 
     public void addBoxesToList(Trans3 t, List list) {
@@ -280,7 +282,7 @@ public class ObjJsonModel implements IArchitectureModel {
     }
 
     private static boolean compareVertices(double[] a, double[] b) {
-        return Utils.AlmostEquals(a[0], b[0]) && Utils.AlmostEquals(a[1], b[1]) && Utils.AlmostEquals(a[2], b[2]);
+        return Utils.almostEquals(a[0], b[0]) && Utils.almostEquals(a[1], b[1]) && Utils.almostEquals(a[2], b[2]);
     }
 
     /// Returns the EnumFacing of the block grid plane with which this face is coplanar with.
@@ -294,9 +296,9 @@ public class ObjJsonModel implements IArchitectureModel {
         double zOff = side.getFrontOffsetZ() * 0.5;
 
         for (double[] vert : face.vertices) {
-            if (xOff != 0 && !Utils.AlmostEquals(vert[0], xOff)) return null;
-            if (yOff != 0 && !Utils.AlmostEquals(vert[1], yOff)) return null;
-            if (zOff != 0 && !Utils.AlmostEquals(vert[2], zOff)) return null;
+            if (xOff != 0 && !Utils.almostEquals(vert[0], xOff)) return null;
+            if (yOff != 0 && !Utils.almostEquals(vert[1], yOff)) return null;
+            if (zOff != 0 && !Utils.almostEquals(vert[2], zOff)) return null;
         }
 
         return side;
@@ -304,13 +306,13 @@ public class ObjJsonModel implements IArchitectureModel {
 
     private static EnumFacing getFaceAlignedAxis(ModelFace face) {
         double xDot = face.normal.dot(Vector3.unitX);
-        if (Utils.AlmostEquals(Math.abs(xDot), 1.0)) return xDot > 0 ? EnumFacing.WEST : EnumFacing.EAST;
+        if (Utils.almostEquals(Math.abs(xDot), 1.0)) return xDot > 0 ? EnumFacing.WEST : EnumFacing.EAST;
 
         double yDot = face.normal.dot(Vector3.unitY);
-        if (Utils.AlmostEquals(Math.abs(yDot), 1.0)) return yDot > 0 ? EnumFacing.UP : EnumFacing.DOWN;
+        if (Utils.almostEquals(Math.abs(yDot), 1.0)) return yDot > 0 ? EnumFacing.UP : EnumFacing.DOWN;
 
         double zDot = face.normal.dot(Vector3.unitZ);
-        if (Utils.AlmostEquals(Math.abs(zDot), 1.0)) return zDot > 0 ? EnumFacing.SOUTH : EnumFacing.NORTH;
+        if (Utils.almostEquals(Math.abs(zDot), 1.0)) return zDot > 0 ? EnumFacing.SOUTH : EnumFacing.NORTH;
 
         return null;
     }

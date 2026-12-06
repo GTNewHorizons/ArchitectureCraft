@@ -122,7 +122,7 @@ public class Utils {
         return box1.func_111270_a(box2);
     }
 
-    public static boolean AlmostEquals(double a, double b) {
+    public static boolean almostEquals(double a, double b) {
         return Math.abs(a - b) < 1e-8;
     }
 }
