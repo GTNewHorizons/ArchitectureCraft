@@ -126,6 +126,16 @@ public abstract class ShapeKind {
         return false;
     }
 
+    public boolean coversSideCompletely(EnumFacing side, Trans3 t) {
+        return false;
+    }
+
+    /// Does this shape completely cover the other shape's given side?
+    /// Used for face culling of adjacent blocks.
+    public boolean coversShapeSide(ShapeKind otherShape, EnumFacing side, Trans3 t) {
+        return coversSideCompletely(side, t);
+    }
+
     public boolean canPlaceUpsideDown() {
         return true;
     }
