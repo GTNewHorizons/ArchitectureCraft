@@ -17,6 +17,7 @@ import static gcewing.architecture.util.Utils.newMovingObjectPosition;
 import java.util.ArrayList;
 import java.util.List;
 
+import gcewing.architecture.util.Utils;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -73,7 +74,6 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
 
     public BlockShape() {
         super(Material.rock, TileShape.class);
-        // renderID = -1;
     }
 
     @Override
@@ -84,6 +84,60 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
     @Override
     public boolean isFullCube() {
         return false;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean shouldSideBeRendered(IBlockAccess world, int x, int y, int z, int side) {
+        EnumFacing opp = facings[Utils.oppositeFacing(side)];
+        int selfX = x + opp.getFrontOffsetX();
+        int selfY = y + opp.getFrontOffsetY();
+        int selfZ = z + opp.getFrontOffsetZ();
+
+        TileShape shape = (TileShape) world.getTileEntity(selfX, selfY, selfZ);
+
+        Material material = shape.baseBlockState.getBlock().getMaterial();
+        Material secondMaterial = shape.secondaryBlockState != null
+                ? shape.secondaryBlockState.getBlock().getMaterial()
+                : null;
+
+        boolean hasOneMaterial = secondMaterial == null || secondMaterial == material;
+
+        TileEntity otherTileEntity = world.getTileEntity(x, y, z);
+        if (!(otherTileEntity instanceof TileShape otherShape) || otherShape.shape == null) {
+            if (hasOneMaterial) {
+                Block otherBlock = world.getBlock(x, y, z);
+                if (material == otherBlock.getMaterial()) {
+                    return !BlockCompatUtils.blockFullyCoversSide(otherBlock, opp);
+                }
+            }
+
+            return super.shouldSideBeRendered(world, x, y, z, side);
+        }
+
+        boolean shouldRender = !hasOneMaterial || isNeighborMaterialDifferentAndTransparent(material, otherShape);
+        if (shouldRender) return true;
+
+        Trans3 t = Trans3.blockCenter(new BlockPos(x, y, z));
+        t = t.t(otherShape.localToGlobalRotation());
+
+        return !otherShape.shape.kind.coversShapeSide(shape.shape.kind, opp, t);
+    }
+
+    private static boolean isNeighborMaterialDifferentAndTransparent(Material material, TileShape otherShape) {
+        Material otherMaterial = otherShape.baseBlockState.getBlock().getMaterial();
+
+        if (material != otherMaterial && !otherMaterial.isOpaque()) return true;
+
+        Material otherSecondMaterial = otherShape.secondaryBlockState != null
+                ? otherShape.secondaryBlockState.getBlock().getMaterial()
+                : null;
+
+        if (otherSecondMaterial == null || otherSecondMaterial == otherMaterial) {
+            return false;
+        }
+
+        return !otherSecondMaterial.isOpaque();
     }
 
     @Override

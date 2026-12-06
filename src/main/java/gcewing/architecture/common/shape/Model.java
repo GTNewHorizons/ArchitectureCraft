@@ -56,6 +56,13 @@ public class Model extends ShapeKind {
     }
 
     @Override
+    public boolean coversSideCompletely(EnumFacing side, Trans3 t) {
+        EnumFacing localSide = t.it(side);
+        ObjJsonModel model = (ObjJsonModel) getModel();
+        return model.fullyCoveredSides[localSide.ordinal()];
+    }
+
+    @Override
     public boolean coversFluidFace(TileShape tile, EnumFacing side, IBlockAccess world, BlockPos pos) {
         int mask = coveredFluidFaces.computeIfAbsent(tile.getOffsetX(), this::computeCoveredFluidFaces);
         return (mask & (1 << tile.localFace(side).ordinal())) != 0;
