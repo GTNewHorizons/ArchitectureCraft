@@ -58,8 +58,24 @@ public class Model extends ShapeKind {
     @Override
     public boolean coversSideCompletely(EnumFacing side, Trans3 t) {
         EnumFacing localSide = t.it(side);
-        ObjJsonModel model = (ObjJsonModel) getModel();
-        return model.fullyCoveredSides[localSide.ordinal()];
+        ObjJsonModel geometry = (ObjJsonModel) getModel();
+        return geometry.fullyCoveredSides[localSide.ordinal()];
+    }
+
+    @Override
+    public boolean coversShapeSide(ShapeKind otherShape, EnumFacing side, Trans3 t) {
+        if (coversSideCompletely(side, t)) return true;
+        if (!(otherShape instanceof Model otherModel)) return false;
+
+        ObjJsonModel geometry = (ObjJsonModel) getModel();
+        ObjJsonModel otherGeometry = (ObjJsonModel) otherModel.getModel();
+
+        // TODO implement rotational differences
+        int i = side.ordinal();
+        int faceOutlineType = geometry.coplanarOutlineShapeIndexes[i];
+        if (faceOutlineType == -1) return false;
+
+        return faceOutlineType == otherGeometry.coplanarOutlineShapeIndexes[Utils.oppositeFacing(i)];
     }
 
     @Override
