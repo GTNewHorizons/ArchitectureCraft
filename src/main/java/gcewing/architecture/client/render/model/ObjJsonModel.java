@@ -28,6 +28,7 @@ import com.google.gson.annotations.Expose;
 
 import gcewing.architecture.ArchitectureCraft;
 import gcewing.architecture.client.render.ITexture;
+import gcewing.architecture.client.render.ShapeFacingHelper;
 import gcewing.architecture.client.render.target.IRenderTarget;
 import gcewing.architecture.compat.BlockPos;
 import gcewing.architecture.compat.Trans3;
@@ -444,7 +445,7 @@ public class ObjJsonModel implements IArchitectureModel {
         }
         orderedPerimeter.removeLast();
 
-        ModelFacingHelper helper = new ModelFacingHelper(side);
+        ShapeFacingHelper helper = new ShapeFacingHelper(side);
 
         double minH = Double.MAX_VALUE;
         double minV = Double.MAX_VALUE;

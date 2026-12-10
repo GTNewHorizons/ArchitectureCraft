@@ -40,6 +40,7 @@ import cpw.mods.fml.common.Optional.Method;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gcewing.architecture.ArchitectureCraft;
+import gcewing.architecture.client.render.ShapeFacingHelper;
 import gcewing.architecture.common.shape.Shape;
 import gcewing.architecture.common.tile.TileShape;
 import gcewing.architecture.compat.BlockCompatUtils;
@@ -117,10 +118,11 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
         boolean shouldRender = !hasOneMaterial || isNeighborMaterialDifferentAndTransparent(material, otherShape);
         if (shouldRender) return true;
 
-        Trans3 t = Trans3.blockCenter(new BlockPos(x, y, z));
-        t = t.t(otherShape.localToGlobalRotation());
+        Trans3 t = otherShape.localToGlobalRotation();
+        if (otherShape.shape.kind.coversSideCompletely(opp, t)) return false;
 
-        return !otherShape.shape.kind.coversShapeSide(shape.shape.kind, opp, t);
+        if (!ShapeFacingHelper.areSideAndTurnEquivalent(shape, otherShape)) return true;
+        return !otherShape.shape.kind.coversShapeSide(shape.shape.kind, opp, t, shape.localToGlobalRotation());
     }
 
     private static boolean isNeighborMaterialDifferentAndTransparent(Material material, TileShape otherShape) {
