@@ -103,7 +103,7 @@ public class PreviewRenderer {
             GL11.glEnable(GL11.GL_BLEND);
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO);
             tess.startDrawingQuads();
-            // We pass a null world and coordinates because we want all sides to be rendered regardless of the adjacent blocks
+            // We pass a null world and coordinates because we don't want any culling during the shape preview
             shapeDispatcher.renderShapeTE(shapeTile, renderTarget, translation, null, null, true, false);
             tess.draw();
             GL11.glDepthMask(true);

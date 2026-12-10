@@ -162,7 +162,9 @@ public class BlockCompatUtils {
                 vMax = block.getBlockBoundsMaxY();
             }
 
-            default -> { return false; }
+            default -> {
+                return false;
+            }
         }
 
         return hMin <= 0.0 && hMax >= 1.0 && vMin <= 0.0 && vMax >= 1.0;

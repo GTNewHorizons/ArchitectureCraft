@@ -17,7 +17,6 @@ import static gcewing.architecture.util.Utils.newMovingObjectPosition;
 import java.util.ArrayList;
 import java.util.List;
 
-import gcewing.architecture.util.Utils;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -53,6 +52,7 @@ import gcewing.architecture.compat.Orientation;
 import gcewing.architecture.compat.Trans3;
 import gcewing.architecture.compat.Vector3;
 import gcewing.architecture.legacy.properties.PropertyInteger;
+import gcewing.architecture.util.Utils;
 
 @Interface(iface = "com.gtnewhorizons.liquidlogged.api.IFluidHolder", modid = "liquidlogged")
 public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHolder {
@@ -97,8 +97,7 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
         TileShape shape = (TileShape) world.getTileEntity(selfX, selfY, selfZ);
 
         Material material = shape.baseBlockState.getBlock().getMaterial();
-        Material secondMaterial = shape.secondaryBlockState != null
-                ? shape.secondaryBlockState.getBlock().getMaterial()
+        Material secondMaterial = shape.secondaryBlockState != null ? shape.secondaryBlockState.getBlock().getMaterial()
                 : null;
 
         boolean hasOneMaterial = secondMaterial == null || secondMaterial == material;
