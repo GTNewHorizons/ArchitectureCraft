@@ -8,10 +8,13 @@ package gcewing.architecture.client.render.model;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 
 import net.minecraft.block.Block;
 import net.minecraft.util.AxisAlignedBB;
@@ -30,8 +33,7 @@ import gcewing.architecture.compat.BlockPos;
 import gcewing.architecture.compat.Trans3;
 import gcewing.architecture.compat.Vector3;
 import gcewing.architecture.util.Utils;
-import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public class ObjJsonModel implements IArchitectureModel {
 
@@ -41,20 +43,31 @@ public class ObjJsonModel implements IArchitectureModel {
     @Expose
     public ModelFace[] faces;
 
-    /// Sides of this model that completely block visibility of the adjacent block.
+    /// Sides of this model that completely block visibility of the adjacent block, indexed by EnumFacing.
     /// If this field is null, it will be generated dynamically using a heuristic approach.
-    /// This might fail if the model has holes, in which you should define this field manually in the .objson file.
-    /// The array follows the order of EnumFacing. If a face is not present in the array it is considered false.
+    /// This might result in false positives if the model has holes, but its side profile is that of a full block.
+    /// If that happens, you should define this field manually in the .objson file.
     @Expose
     public boolean[] fullyCoveredSides;
 
     private ModelFace[][] blockGridCoplanarFaces;
 
+    /// A list of indexes into outlineShapes for each coplanar side of this model. Used for face culling
+    /// when comparing the side profiles of two model blocks. If their side index is the same it means
+    /// that both touching sides have the same shape, and can be culled if their rotations allow so.
+    public int[] coplanarOutlineShapeIndexes;
+
+    /// List of known distinct perimeters from all models.
+    /// Note: Perimeter -> List of Faces, Face -> List of 2D Vertices, 2D Vertex -> list of U, V coordinates.
+    /// Used on the model's first load to determine if that side's shape is the same as a previous one.
+    /// After the model is loaded, comparisons are done using coplanarOutlineShapeIndexes instead.
+    private static final ObjectArrayList<double[][][]> outlineShapes = new ObjectArrayList<>();
+
     // Collision
     @Expose
     public double[][] boxes;
 
-    private static final ModelFace[] empty = new ModelFace[0];
+    private static final ModelFace[] emptyFaces = new ModelFace[0];
     private static final Gson gson = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
 
     public static ObjJsonModel fromResource(ResourceLocation location) {
@@ -141,13 +154,18 @@ public class ObjJsonModel implements IArchitectureModel {
         }
 
         // Keep only valid faces
-        faces = nonCoplanar.isEmpty() ? empty : nonCoplanar.toArray(new ModelFace[0]);
+        faces = nonCoplanar.isEmpty() ? emptyFaces : nonCoplanar.toArray(new ModelFace[0]);
 
         blockGridCoplanarFaces = new ModelFace[Utils.facings.length][];
+        coplanarOutlineShapeIndexes = new int[Utils.facings.length];
         for (int i = 0; i < blockGridCoplanarFaces.length; i++) {
-            blockGridCoplanarFaces[i] = coplanarMap.containsKey(Utils.facings[i])
-                ? coplanarMap.get(Utils.facings[i]).toArray(new ModelFace[0])
-                : empty;
+            EnumFacing side = Utils.facings[i];
+
+            ModelFace[] coplanarFaces = coplanarMap.containsKey(side) ? coplanarMap.get(side).toArray(new ModelFace[0])
+                    : emptyFaces;
+
+            blockGridCoplanarFaces[i] = coplanarFaces;
+            coplanarOutlineShapeIndexes[i] = fullyCoveredSides[i] ? -1 : getSidePerimeterIndex(coplanarFaces, side);
         }
     }
 
@@ -189,7 +207,6 @@ public class ObjJsonModel implements IArchitectureModel {
             int sideZ = pos.z + worldSide.getFrontOffsetZ();
 
             if (!block.shouldSideBeRendered(world, sideX, sideY, sideZ, i)) continue;
-            // TODO test for other mode geometry match (think more)
 
             EnumFacing localSide = t.it(worldSide);
             ModelFace[] faces = blockGridCoplanarFaces[localSide.ordinal()];
@@ -317,5 +334,225 @@ public class ObjJsonModel implements IArchitectureModel {
         if (Utils.almostEquals(Math.abs(zDot), 1.0)) return zDot > 0 ? EnumFacing.SOUTH : EnumFacing.NORTH;
 
         return null;
+    }
+
+    private static int getSidePerimeterIndex(ModelFace[] faces, EnumFacing side) {
+        if (faces == null || faces.length == 0) {
+            return -1;
+        }
+
+        List<double[][]> faceOutline = new ArrayList<>(faces.length);
+        for (ModelFace face : faces) {
+            List<double[]> perimeter = getFacePerimeter(face, side);
+
+            if (perimeter == null || perimeter.size() < 3) {
+                return -1;
+            }
+
+            faceOutline.add(perimeter.toArray(new double[0][0]));
+        }
+
+        for (int i = 0; i < outlineShapes.size(); i++) {
+            if (compareOutlines(outlineShapes.get(i), faceOutline)) {
+                return i;
+            }
+        }
+
+        double[][][] newFaceOutline = faceOutline.toArray(new double[0][][]);
+
+        synchronized (outlineShapes) {
+            outlineShapes.add(newFaceOutline);
+            return outlineShapes.size() - 1;
+        }
+    }
+
+    private static List<double[]> getFacePerimeter(ModelFace face, EnumFacing side) {
+        int[][] tris = face.triangles;
+        if (tris == null || tris.length == 0 || face.vertices == null || face.vertices.length == 0) {
+            return null;
+        }
+
+        int[][] connectionMatrix = new int[face.vertices.length - 1][face.vertices.length];
+        for (int[] tri : tris) {
+            for (int i = 0; i < tri.length; i++) {
+                int vert = tri[i];
+                int other = tri[(i + 1) % tri.length];
+                if (vert == other) break;
+                if (vert > other) {
+                    int temp = vert;
+                    vert = other;
+                    other = temp;
+                }
+                connectionMatrix[vert][other]++;
+            }
+        }
+
+        Queue<int[]> perimeterEdges = new ArrayDeque<>();
+        for (int i = 0; i < connectionMatrix.length; i++) {
+            for (int j = i + 1; j < connectionMatrix[i].length; j++) {
+                if (connectionMatrix[i][j] == 1) {
+                    perimeterEdges.add(new int[] { i, j });
+                }
+            }
+        }
+
+        if (perimeterEdges.isEmpty()) {
+            ArchitectureCraft.log.error("Error during face perimeter detection: Face has no edges!");
+            return null;
+        }
+
+        Deque<Integer> orderedPerimeter = new ArrayDeque<>();
+        while (perimeterEdges.peek() != null) {
+            int[] edge = perimeterEdges.remove();
+            if (orderedPerimeter.isEmpty()) {
+                orderedPerimeter.addFirst(edge[0]);
+                orderedPerimeter.addLast(edge[1]);
+                continue;
+            }
+
+            int head = orderedPerimeter.getFirst();
+            if (edge[0] == head) {
+                orderedPerimeter.addFirst(edge[1]);
+                continue;
+            }
+            if (edge[1] == head) {
+                orderedPerimeter.addFirst(edge[0]);
+                continue;
+            }
+
+            int tail = orderedPerimeter.getLast();
+            if (edge[0] == tail) {
+                orderedPerimeter.addLast(edge[1]);
+                continue;
+            }
+            if (edge[1] == tail) {
+                orderedPerimeter.addLast(edge[0]);
+                continue;
+            }
+
+            if (perimeterEdges.isEmpty()) {
+                ArchitectureCraft.log.error("Error during face perimeter detection: Found invalid edge!");
+                return null;
+            }
+
+            perimeterEdges.add(edge);
+        }
+
+        if (orderedPerimeter.size() <= 3 || !orderedPerimeter.getFirst().equals(orderedPerimeter.getLast())) {
+            ArchitectureCraft.log.error("Error during face perimeter detection: Found incomplete face!");
+            return null;
+        }
+        orderedPerimeter.removeLast();
+
+        ModelFacingHelper helper = new ModelFacingHelper(side);
+
+        double minH = Double.MAX_VALUE;
+        double minV = Double.MAX_VALUE;
+        int firstVertex = -1;
+
+        int[] perimeterVertices = new int[orderedPerimeter.size()];
+        for (int i = 0; i < perimeterVertices.length; i++) {
+            int vertex = orderedPerimeter.removeFirst();
+            perimeterVertices[i] = vertex;
+            helper.setVertex(face.vertices[vertex]);
+            if (helper.v < minV || (helper.v == minV && helper.h < minH)) {
+                firstVertex = i;
+                minV = helper.v;
+                minH = helper.h;
+            }
+        }
+
+        int vertIndex = perimeterVertices[(firstVertex + 1) % perimeterVertices.length];
+        helper.setVertex(face.vertices[vertIndex]);
+        double nextH = helper.h;
+
+        int prevIndex = firstVertex - 1;
+        if (prevIndex < 0) {
+            prevIndex = perimeterVertices.length - 1;
+        }
+
+        vertIndex = perimeterVertices[prevIndex];
+        helper.setVertex(face.vertices[vertIndex]);
+        double prevH = helper.h;
+
+        List<double[]> res = new ArrayList<>(perimeterVertices.length);
+        int i = firstVertex;
+        int direction = prevH > nextH ? -1 : 1;
+        int count = 0;
+        while (count < perimeterVertices.length) {
+            helper.setVertex(face.vertices[perimeterVertices[i]]);
+            double[] point = new double[] { helper.h, helper.v };
+            if (res.size() >= 2 && isMidPointCollinear(res.get(res.size() - 2), res.get(res.size() - 1), point)) {
+
+                // Replace last point instead of adding a new one
+                res.set(res.size() - 1, point);
+            } else {
+                res.add(point);
+            }
+
+            i += direction;
+            if (i < 0) {
+                i = perimeterVertices.length + i;
+            }
+            i = i % perimeterVertices.length;
+            count++;
+        }
+
+        double averageH = 0;
+        double averageV = 0;
+        for (double[] coord : res) {
+            averageH += coord[0];
+            averageV += coord[1];
+        }
+        averageH = averageH / res.size();
+        averageV = averageV / res.size();
+        for (double[] coord : res) {
+            coord[0] -= averageH;
+            coord[1] -= averageV;
+        }
+
+        return res;
+    }
+
+    private static boolean compareOutlines(double[][][] known, List<double[][]> candidate) {
+        if (known.length != candidate.size()) return false;
+
+        boolean[] matchedPerimeters = new boolean[known.length];
+
+        perimeterSearch: for (double[][] candidatePerimeter : candidate) {
+            for (int j = 0; j < known.length; j++) {
+                if (matchedPerimeters[j]) continue;
+                double[][] knownPerimeter = known[j];
+                if (comparePerimeters(knownPerimeter, candidatePerimeter)) {
+                    matchedPerimeters[j] = true;
+                    continue perimeterSearch;
+                }
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean comparePerimeters(double[][] known, double[][] candidate) {
+        if (known.length != candidate.length) return false;
+        for (int i = 0; i < candidate.length; i++) {
+            if (!Utils.almostEquals(known[i][0], candidate[i][0])
+                    || !Utils.almostEquals(known[i][1], candidate[i][1])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isMidPointCollinear(double[] a, double[] mid, double[] b) {
+        double distAB = getCoordDistance(a, b);
+        double distAMid = getCoordDistance(a, mid);
+        double distMidB = getCoordDistance(mid, b);
+
+        return Utils.almostEquals(distAB, distAMid + distMidB);
+    }
+
+    private static double getCoordDistance(double[] a, double[] b) {
+        return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2));
     }
 }
