@@ -97,48 +97,64 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
 
         TileShape shape = (TileShape) world.getTileEntity(selfX, selfY, selfZ);
 
-        Material material = shape.baseBlockState.getBlock().getMaterial();
-        Material secondMaterial = shape.secondaryBlockState != null ? shape.secondaryBlockState.getBlock().getMaterial()
-                : null;
-
-        boolean hasOneMaterial = secondMaterial == null || secondMaterial == material;
-
         TileEntity otherTileEntity = world.getTileEntity(x, y, z);
         if (!(otherTileEntity instanceof TileShape otherShape) || otherShape.shape == null) {
-            if (hasOneMaterial) {
-                Block otherBlock = world.getBlock(x, y, z);
-                if (material == otherBlock.getMaterial()) {
-                    return !BlockCompatUtils.blockFullyCoversSide(otherBlock, opp);
-                }
+            Block otherBlock = world.getBlock(x, y, z);
+            int otherMeta = world.getBlockMetadata(x, y, z);
+            if (canMergeWithBlock(shape, otherBlock, otherMeta, otherBlock.getMaterial(), null)) {
+                return !BlockCompatUtils.blockFullyCoversSide(otherBlock, opp);
             }
 
             return super.shouldSideBeRendered(world, x, y, z, side);
         }
 
-        boolean shouldRender = !hasOneMaterial || isNeighborMaterialDifferentAndTransparent(material, otherShape);
-        if (shouldRender) return true;
+        Block otherBlock = otherShape.baseBlockState.getBlock();
+        int otherMeta = BlockCompatUtils.getMetaFromBlockState(otherShape.baseBlockState);
+        Material otherMaterial = otherBlock.getMaterial();
+        Material otherSecondMaterial = otherShape.secondaryBlockState != null
+                ? otherShape.secondaryBlockState.getBlock().getMaterial() : null;
+
+        boolean canMerge = canMergeWithBlock(shape, otherBlock, otherMeta, otherMaterial, otherSecondMaterial);
+        if (!canMerge) return super.shouldSideBeRendered(world, x, y, z, side);
 
         Trans3 t = otherShape.localToGlobalRotation();
         if (otherShape.shape.kind.coversSideCompletely(opp, t)) return false;
 
-        if (!ShapeFacingHelper.areSideAndTurnEquivalent(shape, otherShape)) return true;
+        if (!ShapeFacingHelper.areSideAndTurnEquivalent(shape, otherShape)) {
+            return super.shouldSideBeRendered(world, x, y, z, side);
+        }
         return !otherShape.shape.kind.coversShapeSide(shape.shape.kind, opp, t, shape.localToGlobalRotation());
     }
 
-    private static boolean isNeighborMaterialDifferentAndTransparent(Material material, TileShape otherShape) {
-        Material otherMaterial = otherShape.baseBlockState.getBlock().getMaterial();
+    private static boolean canMergeWithBlock(TileShape shape, Block otherBlock, int otherMeta, Material otherMaterial, Material otherSecondMaterial) {
+        Material material = shape.baseBlockState.getBlock().getMaterial();
+        Material secondMaterial = shape.secondaryBlockState != null
+                ? shape.secondaryBlockState.getBlock().getMaterial() : null;
 
-        if (material != otherMaterial && !otherMaterial.isOpaque()) return true;
+        boolean isDualMaterial = secondMaterial != null && material != secondMaterial;
 
-        Material otherSecondMaterial = otherShape.secondaryBlockState != null
-                ? otherShape.secondaryBlockState.getBlock().getMaterial()
-                : null;
-
-        if (otherSecondMaterial == null || otherSecondMaterial == otherMaterial) {
-            return false;
+        if (isDualMaterial) {
+            if (!secondMaterial.isOpaque()) return false;
+            else if (!material.isOpaque()) return false;
         }
 
-        return !otherSecondMaterial.isOpaque();
+        // From here out: Is single material or is double opaque material
+
+        boolean isOtherDualMaterial = otherSecondMaterial != null && otherSecondMaterial != otherMaterial;
+        boolean isOtherOpaque = otherMaterial.isOpaque() && (otherSecondMaterial == null || otherSecondMaterial.isOpaque());
+
+        if (isOtherOpaque != material.isOpaque()) return false;
+        if (isOtherOpaque) return true;
+        if (isOtherDualMaterial || isDualMaterial || material != otherMaterial) return false;
+
+        // From here out: both are transparent and same single material
+
+        Block block = shape.baseBlockState.getBlock();
+        if (block != otherBlock) return false;
+
+        int meta = BlockCompatUtils.getMetaFromBlockState(shape.baseBlockState);
+
+        return meta == otherMeta;
     }
 
     @Override
