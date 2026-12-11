@@ -63,25 +63,13 @@ public class ObjJsonModel implements IArchitectureModel {
     private ModelFace[][] blockGridCoplanarFaces;
 
     /**
-     * A list of indexes into outlineShapes for each coplanar side of this model. Used for face culling when comparing
+     * A list of outline hashes for each different face of this model. Used for face culling when comparing
      * the side profiles of two model blocks. If their side index is the same it means that both touching sides have
      * the same shape, and can be culled if their rotations allow so.
      * If a side's index is -1 then that side will not match any outlines, either because the model has zero
      * faces on that particular side or because it is already marked as a fully covered side via fullyCoveredSides.
      */
     public int[] coplanarOutlineShapeIndexes;
-
-    /**
-     * List of known distinct outlines from all models.
-     * ---
-     * A note on the depth of the list: Outline -> List of Perimeters, Perimeter -> List of 2D Vertices,
-     * 2D Vertex -> list of H, V (horizontal, vertical) coords, generated from X, Y, Z by removing the collinear axis.
-     * ---
-     * Used on the model's first load to determine if that side's outline matches another previously seen one.
-     * After the model faces get their face outline ids assigned, comparisons are done using
-     * coplanarOutlineShapeIndexes instead, which only compares the id instead of trying to match the entire outline.
-     */
-    private static final ObjectArrayList<double[][][]> outlineShapes = new ObjectArrayList<>();
 
     // Collision
     @Expose
@@ -361,7 +349,7 @@ public class ObjJsonModel implements IArchitectureModel {
             return -1;
         }
 
-        List<double[][]> faceOutline = new ArrayList<>(faces.length);
+        List<List<double[]>> faceOutline = new ArrayList<>(faces.length);
         for (ModelFace face : faces) {
             List<double[]> perimeter = getFacePerimeter(face, side);
 
@@ -369,21 +357,28 @@ public class ObjJsonModel implements IArchitectureModel {
                 return -1;
             }
 
-            faceOutline.add(perimeter.toArray(new double[0][0]));
+            faceOutline.add(perimeter);
         }
 
-        for (int i = 0; i < outlineShapes.size(); i++) {
-            if (compareOutlines(outlineShapes.get(i), faceOutline)) {
-                return i;
+        return hashOutline(faceOutline);
+    }
+
+    private static int hashOutline(List<List<double[]>> outline) {
+        int finalHash = 0;
+        for (List<double[]> perimeter : outline) {
+            for (int i = 0; i < perimeter.size(); i++) {
+                // Order matters for the list of coords, but not for the list of perimeters
+                double[] coord = perimeter.get(i);
+                double count = i + 1.0;
+                finalHash += Double.hashCode(coord[0] * count / 2.0 + (coord[1] + 31) * 79 * count);
             }
         }
 
-        double[][][] newFaceOutline = faceOutline.toArray(new double[0][][]);
-
-        synchronized (outlineShapes) {
-            outlineShapes.add(newFaceOutline);
-            return outlineShapes.size() - 1;
+        if (finalHash == -1) {
+            finalHash = 0;
         }
+
+        return finalHash;
     }
 
     private static List<double[]> getFacePerimeter(ModelFace face, EnumFacing side) {
@@ -529,36 +524,6 @@ public class ObjJsonModel implements IArchitectureModel {
         }
 
         return res;
-    }
-
-    private static boolean compareOutlines(double[][][] known, List<double[][]> candidate) {
-        if (known.length != candidate.size()) return false;
-
-        boolean[] matchedPerimeters = new boolean[known.length];
-
-        perimeterSearch: for (double[][] candidatePerimeter : candidate) {
-            for (int j = 0; j < known.length; j++) {
-                if (matchedPerimeters[j]) continue;
-                double[][] knownPerimeter = known[j];
-                if (comparePerimeters(knownPerimeter, candidatePerimeter)) {
-                    matchedPerimeters[j] = true;
-                    continue perimeterSearch;
-                }
-            }
-            return false;
-        }
-        return true;
-    }
-
-    private static boolean comparePerimeters(double[][] known, double[][] candidate) {
-        if (known.length != candidate.length) return false;
-        for (int i = 0; i < candidate.length; i++) {
-            if (!(Utils.almostEquals(known[i][0], candidate[i][0])
-                    && Utils.almostEquals(known[i][1], candidate[i][1]))) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static boolean isMidPointCollinear(double[] a, double[] mid, double[] b) {
