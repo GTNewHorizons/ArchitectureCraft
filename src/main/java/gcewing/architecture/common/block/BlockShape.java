@@ -123,7 +123,7 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
         if (!ShapeFacingHelper.areSideAndTurnEquivalent(shape, otherShape)) {
             return super.shouldSideBeRendered(world, x, y, z, side);
         }
-        return !otherShape.shape.kind.coversShapeSide(shape.shape.kind, opp, t, shape.localToGlobalRotation());
+        return !otherShape.shape.kind.shapeOutlinesMatch(shape.shape.kind, opp, t, shape.localToGlobalRotation());
     }
 
     private static boolean canMergeWithBlock(TileShape shape, Block otherBlock, int otherMeta, Material otherMaterial, Material otherSecondMaterial) {

@@ -126,13 +126,15 @@ public abstract class ShapeKind {
         return false;
     }
 
+    /// Does this shape completely cover the other shape's given side?
+    /// Used for face culling of adjacent blocks.
     public boolean coversSideCompletely(EnumFacing side, Trans3 t) {
         return false;
     }
 
-    /// Does this shape completely cover the other shape's given side?
-    /// Used for face culling of adjacent blocks.
-    public boolean coversShapeSide(ShapeKind otherShape, EnumFacing side, Trans3 t, Trans3 otherT) {
+    /// Do these two shapes have match outlines at the given side boundary
+    /// Used for face culling adjacent ArchitectureCraft shapes
+    public boolean shapeOutlinesMatch(ShapeKind otherShape, EnumFacing side, Trans3 t, Trans3 otherT) {
         return false;
     }
 

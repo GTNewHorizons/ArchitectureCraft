@@ -62,7 +62,7 @@ public class Model extends ShapeKind {
     }
 
     @Override
-    public boolean coversShapeSide(ShapeKind otherShape, EnumFacing side, Trans3 t, Trans3 otherT) {
+    public boolean shapeOutlinesMatch(ShapeKind otherShape, EnumFacing side, Trans3 t, Trans3 otherT) {
         if (coversSideCompletely(side, t)) return true;
         if (!(otherShape instanceof Model otherModel)) return false;
 
