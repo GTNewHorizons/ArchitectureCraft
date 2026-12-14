@@ -6,6 +6,7 @@
 
 package gcewing.architecture.client.render;
 
+import net.minecraft.block.Block;
 import net.minecraft.util.EnumFacing;
 
 import gcewing.architecture.client.render.target.IRenderTarget;
@@ -307,6 +308,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void renderVariableTriangleLeft(double offset, double height) {
+        if (skipSideRender(EnumFacing.WEST)) return;
         beginPosXFace();
         beginTriangle();
         vertex(1, offset + height, 1, 0, 0);
@@ -316,6 +318,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void renderVariableTriangleRight(double offset, double height) {
+        if (skipSideRender(EnumFacing.EAST)) return;
         beginNegXFace();
         beginTriangle();
         vertex(0, offset + height, 1, 1, 0);
@@ -325,6 +328,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void renderVariableFaceLeft(double offset, double height) {
+        if (skipSideRender(EnumFacing.EAST)) return;
         beginNegXFace();
         beginQuad();
         vertex(0, offset + height, 0, 0, 1 - height);
@@ -335,6 +339,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void renderVariableFaceRight(double offset, double height) {
+        if (skipSideRender(EnumFacing.WEST)) return;
         beginPosXFace();
         beginQuad();
         vertex(1, offset + height, 1, 0, 1 - height);
@@ -345,6 +350,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void renderVariableFrontFace(double height) {
+        if (skipSideRender(EnumFacing.NORTH)) return;
         beginNegZFace();
         beginQuad();
         vertex(1, height, 0, 0, 1 - height);
@@ -355,6 +361,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void renderVariableBackFace(double height) {
+        if (skipSideRender(EnumFacing.SOUTH)) return;
         beginPosZFace();
         beginQuad();
         vertex(0, height, 1, 0, 1 - height);
@@ -556,6 +563,7 @@ public class RenderRoof extends RenderShape {
     // -------------------------------------------------------------------------------------
 
     protected void leftQuad() {
+        if (skipSideRender(EnumFacing.WEST)) return;
         beginPosXFace();
         beginQuad();
         vertex(1, 1, 1, 0, 0);
@@ -566,6 +574,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void rightQuad() {
+        if (skipSideRender(EnumFacing.EAST)) return;
         beginNegXFace();
         beginQuad();
         vertex(0, 1, 0, 0, 0);
@@ -576,6 +585,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void frontQuad() {
+        if (skipSideRender(EnumFacing.NORTH)) return;
         beginNegZFace();
         beginQuad();
         vertex(1, 1, 0, 0, 0);
@@ -586,6 +596,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void backQuad() {
+        if (skipSideRender(EnumFacing.SOUTH)) return;
         beginPosZFace();
         beginQuad();
         vertex(0, 1, 1, 0, 0);
@@ -596,6 +607,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void bottomQuad() {
+        if (skipSideRender(EnumFacing.DOWN)) return;
         beginBottomFace();
         beginQuad();
         vertex(0, 0, 1, 0, 0);
@@ -606,6 +618,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void leftTriangle() {
+        if (skipSideRender(EnumFacing.WEST)) return;
         beginPosXFace();
         beginTriangle();
         vertex(1, 1, 1, 0, 0);
@@ -615,6 +628,7 @@ public class RenderRoof extends RenderShape {
     }
 
     protected void rightTriangle() {
+        if (skipSideRender(EnumFacing.EAST)) return;
         beginNegXFace();
         beginTriangle();
         vertex(0, 1, 1, 1, 0);
@@ -1008,5 +1022,17 @@ public class RenderRoof extends RenderShape {
         prepare(te, textures, t, target);
         this.renderBase = renderBase;
         this.renderSecondary = renderSecondary;
+    }
+
+    protected boolean skipSideRender(EnumFacing localSide) {
+        if (blockWorld == null || blockPos == null) return false;
+        EnumFacing worldSide = t.t(localSide);
+        Block roofBlock = blockWorld.getBlock(blockPos.x, blockPos.y, blockPos.z);
+        return !roofBlock.shouldSideBeRendered(
+                blockWorld,
+                blockPos.x + worldSide.getFrontOffsetX(),
+                blockPos.y + worldSide.getFrontOffsetY(),
+                blockPos.z + worldSide.getFrontOffsetZ(),
+                worldSide.ordinal());
     }
 }
