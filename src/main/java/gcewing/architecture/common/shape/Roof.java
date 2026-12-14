@@ -36,7 +36,37 @@ public class Roof extends ShapeKind {
             BlockPos pos, boolean renderBase, boolean renderSecondary) {
         final RenderRoof renderRoof = Roof.renderRoof.get();
         renderRoof.prepare(te, textures, t, target, renderBase, renderSecondary);
-        renderRoof.render(world, pos);
+        renderRoof.render();
+    }
+
+    @Override
+    public boolean coversSideCompletely(EnumFacing side, TileShape tile, Trans3 t) {
+        EnumFacing localSide = t.it(side);
+        switch (tile.shape) {
+            case RoofTile, RoofTileSE, SlopeTileA1, SlopeTileA1SE, SlopeTileB1, SlopeTileB1SE, SlopeTileC1, SlopeTileC1SE:
+                return localSide == EnumFacing.DOWN || localSide == EnumFacing.SOUTH;
+
+            case SlopeTileA2, SlopeTileA2SE, SlopeTileB2, SlopeTileB2SE, SlopeTileB3, SlopeTileB3SE, SlopeTileC2,
+                 SlopeTileC2SE, SlopeTileC3, SlopeTileC3SE, SlopeTileC4, SlopeTileC4SE, RoofOuterCorner, RoofRidge,
+                 RoofSmartRidge:
+                return localSide == EnumFacing.DOWN;
+
+            case RoofInnerCorner:
+                return localSide == EnumFacing.DOWN || localSide == EnumFacing.SOUTH || localSide == EnumFacing.EAST;
+
+            case RoofValley:
+                return localSide == EnumFacing.DOWN || localSide == EnumFacing.SOUTH || localSide == EnumFacing.NORTH;
+
+            case RoofSmartValley:
+                return localSide != EnumFacing.UP;
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean shapeOutlinesMatch(EnumFacing side, TileShape tile, Trans3 t, TileShape otherTile, Trans3 otherT) {
+        return false;
     }
 
     @Override

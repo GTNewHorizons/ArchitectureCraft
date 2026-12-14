@@ -119,7 +119,7 @@ public class BlockShape extends BlockArchitecture<TileShape> implements IFluidHo
         if (!canMerge) return super.shouldSideBeRendered(world, x, y, z, side);
 
         Trans3 t = otherTile.localToGlobalRotation();
-        if (otherTile.shape.kind.coversSideCompletely(opp, tile, t)) return false;
+        if (otherTile.shape.kind.coversSideCompletely(opp, otherTile, t)) return false;
 
         if (!ShapeFacingHelper.areSideAndTurnEquivalent(tile, otherTile)) {
             return super.shouldSideBeRendered(world, x, y, z, side);
