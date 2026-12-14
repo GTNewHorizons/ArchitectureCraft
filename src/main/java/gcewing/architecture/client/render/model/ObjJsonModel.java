@@ -34,7 +34,6 @@ import gcewing.architecture.compat.BlockPos;
 import gcewing.architecture.compat.Trans3;
 import gcewing.architecture.compat.Vector3;
 import gcewing.architecture.util.Utils;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 public class ObjJsonModel implements IArchitectureModel {
 
@@ -47,27 +46,27 @@ public class ObjJsonModel implements IArchitectureModel {
     public ModelFace[] faces;
 
     /**
-     * Sides of this model that completely block visibility of the adjacent block, indexed by EnumFacing.
-     * If this field is null, it will be generated dynamically using a heuristic approach.
-     * This might result in false positives if the model has holes, but its side profile is that of a full block.
-     * If that happens, you should define this field manually in the .objson file.
+     * Sides of this model that completely block visibility of the adjacent block, indexed by EnumFacing. If this field
+     * is null, it will be generated dynamically using a heuristic approach. This might result in false positives if the
+     * model has holes, but its side profile is that of a full block. If that happens, you should define this field
+     * manually in the .objson file.
      */
     @Expose
     public boolean[] fullyCoveredSides;
 
     /**
      * List of faces of this model that are collinear to (lie exactly on the face of) a normal minecraft block's side,
-     * indexed by EnumFacing. These are dynamically separated from the list of all faces on model load so that
-     * we can perform face culling for each side of the model.
+     * indexed by EnumFacing. These are dynamically separated from the list of all faces on model load so that we can
+     * perform face culling for each side of the model.
      */
     private ModelFace[][] blockGridCoplanarFaces;
 
     /**
-     * A list of outline hashes for each different face of this model. Used for face culling when comparing
-     * the side profiles of two model blocks. If their side index is the same it means that both touching sides have
-     * the same shape, and can be culled if their rotations allow so.
-     * If a side's index is -1 then that side will not match any outlines, either because the model has zero
-     * faces on that particular side or because it is already marked as a fully covered side via fullyCoveredSides.
+     * A list of outline hashes for each different face of this model. Used for face culling when comparing the side
+     * profiles of two model blocks. If their side index is the same it means that both touching sides have the same
+     * shape, and can be culled if their rotations allow so. If a side's index is -1 then that side will not match any
+     * outlines, either because the model has zero faces on that particular side or because it is already marked as a
+     * fully covered side via fullyCoveredSides.
      */
     public int[] coplanarOutlineShapeIndexes;
 

@@ -56,15 +56,14 @@ public class Model extends ShapeKind {
     }
 
     @Override
-    public boolean coversSideCompletely(EnumFacing side, Trans3 t) {
+    public boolean coversSideCompletely(EnumFacing side, TileShape shape, Trans3 t) {
         ObjJsonModel geometry = (ObjJsonModel) getModel();
         return geometry.fullyCoveredSides[t.it(side).ordinal()];
     }
 
     @Override
-    public boolean shapeOutlinesMatch(ShapeKind otherShape, EnumFacing side, Trans3 t, Trans3 otherT) {
-        if (coversSideCompletely(side, t)) return true;
-        if (!(otherShape instanceof Model otherModel)) return false;
+    public boolean shapeOutlinesMatch(EnumFacing side, TileShape tile, Trans3 t, TileShape otherTile, Trans3 otherT) {
+        if (!(otherTile.shape.kind instanceof Model otherModel)) return false;
 
         ObjJsonModel geometry = (ObjJsonModel) getModel();
         ObjJsonModel otherGeometry = (ObjJsonModel) otherModel.getModel();

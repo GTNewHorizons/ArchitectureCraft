@@ -83,7 +83,7 @@ public abstract class Window extends ShapeKind {
             BlockPos pos, boolean renderBase, boolean renderSecondary) {
         final RenderWindow renderWindow = Window.renderWindow.get();
         renderWindow.prepare(te, textures, t, target, renderBase, renderSecondary, this);
-        renderWindow.render(world, pos);
+        renderWindow.render();
     }
 
     @Override

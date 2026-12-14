@@ -32,7 +32,7 @@ public abstract class RenderShape {
 
     public RenderShape() {}
 
-    protected abstract void render(IBlockAccess world, BlockPos pos);
+    protected abstract void render();
 
     protected IArchitectureModel getModel(String name) {
         return ArchitectureCraft.mod.getModel(name);
