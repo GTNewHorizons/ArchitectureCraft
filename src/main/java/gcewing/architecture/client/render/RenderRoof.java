@@ -35,13 +35,6 @@ public class RenderRoof extends RenderShape {
         super();
     }
 
-    public RenderRoof(TileShape te, ITexture[] textures, Trans3 t, IRenderTarget target, boolean renderBase,
-            boolean renderSecondary) {
-        super(te, textures, t, target);
-        this.renderBase = renderBase;
-        this.renderSecondary = renderSecondary;
-    }
-
     // TODO Implement culling
     public void render() {
         switch (te.shape) {
@@ -618,7 +611,6 @@ public class RenderRoof extends RenderShape {
         vertex(1, 1, 1, 0, 0);
         vertex(1, 0, 1, 0, 1);
         vertex(1, 0, 0, 1, 1);
-        // vertex(1, 1, 1, 0, 0);
         endFace();
     }
 
@@ -646,33 +638,6 @@ public class RenderRoof extends RenderShape {
         vertex(0, 0.5, 0.5, 0.5, 0.5);
         vertex(0, 0, 0, 0, 1);
         vertex(0, 0, 1, 1, 1);
-        endFace();
-    }
-
-    protected void ridgeBackFace() {
-        beginPosZFace();
-        beginTriangle();
-        vertex(0.5, 0.5, 1, 0.5, 0.5);
-        vertex(0, 0, 1, 0, 1);
-        vertex(1, 0, 1, 1, 1);
-        endFace();
-    }
-
-    protected void ridgeFrontFace() {
-        beginNegZFace();
-        beginTriangle();
-        vertex(0.5, 0.5, 0, 0.5, 0.5);
-        vertex(1, 0, 0, 0, 1);
-        vertex(0, 0, 0, 1, 1);
-        endFace();
-    }
-
-    protected void ridgeFrontSlope() {
-        beginNegZSlope();
-        beginTriangle();
-        vertex(0.5, 0.5, 0.5, 0.5, 0.5);
-        vertex(1, 0, 0, 0, 1);
-        vertex(0, 0, 0, 1, 1);
         endFace();
     }
 
@@ -1021,11 +986,6 @@ public class RenderRoof extends RenderShape {
     protected void newTriangle() {
         endFace();
         beginTriangle();
-    }
-
-    protected void newQuad() {
-        endFace();
-        beginQuad();
     }
 
     protected void endFace() {
