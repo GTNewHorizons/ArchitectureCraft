@@ -879,7 +879,7 @@ public class RenderRoof extends RenderShape {
         vertex(0.5, 0.5, 0, 0.5, 0.5);
         newTriangle();
         vertex(1, 0, 0, 0, 1);
-        vertex(1, 0, 0, 1, 1);
+        vertex(0, 0, 0, 1, 1);
         vertex(0.5, 0.5, 0, 0.5, 0.5);
         newTriangle();
         vertex(0, 0, 0, 1, 1);
