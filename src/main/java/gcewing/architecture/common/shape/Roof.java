@@ -15,6 +15,7 @@ import gcewing.architecture.common.tile.TileShape;
 import gcewing.architecture.compat.BlockPos;
 import gcewing.architecture.compat.Trans3;
 import gcewing.architecture.compat.Vector3;
+import gcewing.architecture.util.Utils;
 
 public class Roof extends ShapeKind {
 
@@ -46,9 +47,7 @@ public class Roof extends ShapeKind {
             case RoofTile, RoofTileSE, SlopeTileA1, SlopeTileA1SE, SlopeTileB1, SlopeTileB1SE, SlopeTileC1, SlopeTileC1SE:
                 return localSide == EnumFacing.DOWN || localSide == EnumFacing.SOUTH;
 
-            case SlopeTileA2, SlopeTileA2SE, SlopeTileB2, SlopeTileB2SE, SlopeTileB3, SlopeTileB3SE, SlopeTileC2,
-                 SlopeTileC2SE, SlopeTileC3, SlopeTileC3SE, SlopeTileC4, SlopeTileC4SE, RoofOuterCorner, RoofRidge,
-                 RoofSmartRidge:
+            case SlopeTileA2, SlopeTileA2SE, SlopeTileB2, SlopeTileB2SE, SlopeTileB3, SlopeTileB3SE, SlopeTileC2, SlopeTileC2SE, SlopeTileC3, SlopeTileC3SE, SlopeTileC4, SlopeTileC4SE, RoofOuterCorner, RoofRidge, RoofSmartRidge:
                 return localSide == EnumFacing.DOWN;
 
             case RoofInnerCorner:
@@ -66,6 +65,34 @@ public class Roof extends ShapeKind {
 
     @Override
     public boolean shapeOutlinesMatch(EnumFacing side, TileShape tile, Trans3 t, TileShape otherTile, Trans3 otherT) {
+        EnumFacing localSide = t.it(side);
+        EnumFacing otherLocalSide = otherT.it(side);
+
+        boolean sameSide = tile.side == otherTile.side;
+        boolean sameTurn = tile.turn == otherTile.turn;
+
+        // Slope Sides
+        if (localSide == EnumFacing.EAST || localSide == EnumFacing.WEST) {
+            switch (tile.shape) {
+                // Shapes that only merge sideways with themselves
+                case SlopeTileA1, SlopeTileA1SE, SlopeTileA2, SlopeTileA2SE, SlopeTileB1, SlopeTileB1SE, SlopeTileB2, SlopeTileB2SE, SlopeTileB3, SlopeTileB3SE, SlopeTileC1, SlopeTileC1SE, SlopeTileC2, SlopeTileC2SE, SlopeTileC3, SlopeTileC3SE, SlopeTileC4, SlopeTileC4SE:
+                    return sameSide && sameTurn && tile.shape.isSimilarTo(otherTile.shape);
+
+                // Normal slope can merge with itself and a few other shapes
+                case RoofTile, RoofTileSE:
+                    switch (otherTile.shape) {
+                        case RoofTile, RoofTileSE:
+                            return sameSide && sameTurn && tile.shape.isSimilarTo(otherTile.shape);
+
+                        case RoofInnerCorner:
+                            return sameSide && localSide == Utils.oppositeFacing(otherLocalSide);
+
+                        case RoofOuterCorner:
+                            return sameSide && localSide == otherLocalSide;
+                    }
+            }
+        }
+
         return false;
     }
 
