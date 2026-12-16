@@ -303,4 +303,20 @@ public enum Shape {
         }
     }
 
+    public boolean isSimilarTo(Shape other) {
+        return switch (this) {
+            case RoofTile, RoofTileSE -> other == RoofTile || other == RoofTileSE;
+            case SlopeTileA1, SlopeTileA1SE -> other == SlopeTileA1 || other == SlopeTileA1SE;
+            case SlopeTileA2, SlopeTileA2SE -> other == SlopeTileA2 || other == SlopeTileA2SE;
+            case SlopeTileB1, SlopeTileB1SE -> other == SlopeTileB1 || other == SlopeTileB1SE;
+            case SlopeTileB2, SlopeTileB2SE -> other == SlopeTileB2 || other == SlopeTileB2SE;
+            case SlopeTileB3, SlopeTileB3SE -> other == SlopeTileB3 || other == SlopeTileB3SE;
+            case SlopeTileC1, SlopeTileC1SE -> other == SlopeTileC1 || other == SlopeTileC1SE;
+            case SlopeTileC2, SlopeTileC2SE -> other == SlopeTileC2 || other == SlopeTileC2SE;
+            case SlopeTileC3, SlopeTileC3SE -> other == SlopeTileC3 || other == SlopeTileC3SE;
+            case SlopeTileC4, SlopeTileC4SE -> other == SlopeTileC4 || other == SlopeTileC4SE;
+            case Slab, SlabSE -> other == Slab || other == SlabSE;
+            default -> other == this;
+        };
+    }
 }
